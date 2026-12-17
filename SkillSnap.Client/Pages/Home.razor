@@ -1,0 +1,65 @@
+﻿@page "/"
+
+@using SkillSnap.Client.Components
+@inject SkillSnap.Client.Services.UserSessionService UserSession
+@inject NavigationManager Navigation
+
+<PageTitle>SkillSnap Portfolio</PageTitle>
+
+@if (UserSession.IsLoggedIn)
+{
+    <div class="portfolio-page">
+        <header class="portfolio-hero">
+            <div class="portfolio-hero-copy">
+                <span class="ss-status-pill">Active Portfolio Workspace</span>
+                <h1>Jordan Developer's Portfolio</h1>
+                <p>Showcase full-stack projects, verified technical skills, and active workspace session details.</p>
+            </div>
+
+            <div class="portfolio-hero-badges">
+                <div class="hero-stat-pill">
+                    <span class="hero-stat-label">Theme</span>
+                    <strong>Purple SaaS</strong>
+                </div>
+                <div class="hero-stat-pill">
+                    <span class="hero-stat-label">Status</span>
+                    <strong class="text-verified">Verified</strong>
+                </div>
+            </div>
+        </header>
+
+        <section class="portfolio-profile-section">
+            <ProfileCard />
+        </section>
+
+        <div class="portfolio-workspace-grid">
+            <section class="portfolio-primary-column">
+                <ProjectList />
+            </section>
+
+            <aside class="portfolio-secondary-column">
+                <SkillTags />
+                <SessionInfo />
+            </aside>
+        </div>
+    </div>
+}
+else
+{
+    <div class="redirect-shell">
+        <div class="redirect-card">
+            <div class="redirect-spinner"></div>
+            <p>Redirecting to login...</p>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!UserSession.IsLoggedIn)
+        {
+            Navigation.NavigateTo("/login", replace: true);
+        }
+    }
+}

@@ -1,0 +1,352 @@
+@using SkillSnap.Client.Models
+@using SkillSnap.Client.Services
+
+@inject ProjectService ProjectService
+@inject IJSRuntime JSRuntime
+
+@inject UserSessionService UserSession
+
+<div class="project-list">
+    <div class="panel-header">
+        <div>
+            <h2>My Projects</h2>
+            <p class="panel-subtitle">Featured applications, API builds, and portfolio milestones</p>
+        </div>
+        <span class="ss-badge ss-badge-purple">
+            @projects.Count @(projects.Count == 1 ? "Project" : "Projects")
+        </span>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="panel-loading">
+            <div class="panel-spinner"></div>
+            <span>Loading projects...</span>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-message">@errorMessage</div>
+    }
+    else if (projects.Count == 0)
+    {
+        <div class="empty-state">
+            <p>No projects found yet. Use the form below to publish your first project.</p>
+        </div>
+    }
+    else
+    {
+        <div class="project-items-grid">
+            @foreach (var project in projects)
+            {
+                <article class="project-item" @key="project.Id">
+                    <div class="project-thumb">
+                        @if (HasValidImage(project.ImageUrl))
+                        {
+                            <img src="@project.ImageUrl"
+                                 alt="@project.Title"
+                                 @onerror="() => HandleImageError(project.ImageUrl)" />
+                        }
+                        else
+                        {
+                            <span>@GetProjectInitial(project.Title)</span>
+                        }
+                    </div>
+
+                    <div class="project-item-body">
+                        <div class="project-item-top">
+                            <h3>@project.Title</h3>
+                            <span class="project-tag">Portfolio</span>
+                        </div>
+
+                        <p>@project.Description</p>
+
+                        <div class="project-actions">
+                            <button type="button"
+                                    class="btn-secondary project-edit-button"
+                                    @onclick="() => StartEditing(project)">
+                                Edit
+                            </button>
+
+                            <button type="button"
+                                    class="btn-danger project-delete-button"
+                                    disabled="@isSubmitting"
+                                    @onclick="() => DeleteProject(project.Id)">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+    @if (editingProject is not null)
+    {
+        <div class="panel-form-box edit-form-box">
+            <h3>Edit Project</h3>
+            <p class="form-hint">Update the details of this portfolio project.</p>
+
+            <form @onsubmit="UpdateProject" @onsubmit:preventDefault>
+                <div class="form-group">
+                    <label for="edit-project-title">Project Title</label>
+                    <input id="edit-project-title"
+                           class="form-control"
+                           @bind="editingProject.Title"
+                           required />
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-project-description">Description</label>
+                    <textarea id="edit-project-description"
+                              class="form-control project-textarea"
+                              rows="3"
+                              @bind="editingProject.Description"
+                              required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-project-image">Image URL</label>
+                    <input id="edit-project-image"
+                           class="form-control"
+                           @bind="editingProject.ImageUrl" />
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" disabled="@isSubmitting">
+                        @(isSubmitting ? "Saving..." : "Save Changes")
+                    </button>
+
+                    <button type="button"
+                            class="btn-ghost project-cancel-button"
+                            disabled="@isSubmitting"
+                            @onclick="CancelEditing">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    }
+
+    <div class="panel-form-box">
+        <h3>Add a Project</h3>
+        <p class="form-hint">Publish a new build to your portfolio showcase.</p>
+
+        <form @onsubmit="AddProject" @onsubmit:preventDefault>
+            <div class="form-group">
+                <label for="project-title">Project Title</label>
+                <input id="project-title"
+                       class="form-control"
+                       placeholder="e.g. AccNex Financial ERP"
+                       @bind="newProject.Title"
+                       required />
+            </div>
+
+            <div class="form-group">
+                <label for="project-description">Description</label>
+                <textarea id="project-description"
+                          class="form-control project-textarea"
+                          rows="3"
+                          placeholder="Describe the features, stack, or problem solved"
+                          @bind="newProject.Description"
+                          required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="project-image-url">
+                    Image URL <span class="optional-label">(Optional)</span>
+                </label>
+                <input id="project-image-url"
+                       class="form-control"
+                       placeholder="https://example.com/preview.png"
+                       @bind="newProject.ImageUrl" />
+            </div>
+
+            <button type="submit" disabled="@isSubmitting">
+                @(isSubmitting ? "Adding Project..." : "+ Add Project")
+            </button>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-message">@errorMessage</div>
+    }
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="success-message">@successMessage</div>
+    }
+</div>
+
+@code {
+    private List<Project> projects = new();
+    private readonly HashSet<string> failedImageUrls = new(StringComparer.OrdinalIgnoreCase);
+
+    private Project newProject = new();
+
+    private Project? editingProject;
+    private bool isLoading = true;
+    private bool isSubmitting;
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProjects();
+    }
+
+    private async Task LoadProjects()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = string.Empty;
+
+            var allProjects = await ProjectService.GetProjectsAsync();
+
+            projects = UserSession.Role == "Admin"
+                ? allProjects
+                : allProjects
+                    .Where(project =>
+                        project.PortfolioUserId == UserSession.PortfolioUserId)
+                    .ToList();
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to load projects. Please check the API connection.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task AddProject()
+    {
+        try
+        {
+            isSubmitting = true;
+            errorMessage = string.Empty;
+            successMessage = string.Empty;
+
+            await ProjectService.AddProjectAsync(newProject);
+
+            newProject = new Project();
+
+            await LoadProjects();
+
+            successMessage = "Project added successfully.";
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to add project. Please try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void StartEditing(Project project)
+    {
+        editingProject = new Project
+        {
+            Id = project.Id,
+            Title = project.Title,
+            Description = project.Description,
+            ImageUrl = project.ImageUrl,
+            PortfolioUserId = project.PortfolioUserId
+        };
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+    }
+
+    private void CancelEditing()
+    {
+        editingProject = null;
+    }
+
+    private async Task UpdateProject()
+    {
+        if (editingProject is null)
+            return;
+
+        try
+        {
+            isSubmitting = true;
+            errorMessage = string.Empty;
+            successMessage = string.Empty;
+
+            await ProjectService.UpdateProjectAsync(
+                editingProject.Id, editingProject);
+
+            editingProject = null;
+
+            await LoadProjects();
+
+            successMessage = "Project updated successfully.";
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to update project. Please try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private async Task DeleteProject(int id)
+    {
+        bool confirmed = await JSRuntime.InvokeAsync<bool>(
+            "confirm", "Are you sure you want to delete this project?");
+
+        if (!confirmed)
+            return;
+
+        try
+        {
+            isSubmitting = true;
+            errorMessage = string.Empty;
+            successMessage = string.Empty;
+
+            await ProjectService.DeleteProjectAsync(id);
+
+            if (editingProject?.Id == id)
+                editingProject = null;
+
+            await LoadProjects();
+
+            successMessage = "Project deleted successfully.";
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to delete project. Please try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private bool HasValidImage(string? imageUrl) =>
+        !string.IsNullOrWhiteSpace(imageUrl) &&
+        !failedImageUrls.Contains(imageUrl) &&
+        !imageUrl.Contains("via.placeholder.com", StringComparison.OrdinalIgnoreCase) &&
+        !imageUrl.Contains("example.com", StringComparison.OrdinalIgnoreCase);
+
+    private void HandleImageError(string? imageUrl)
+    {
+        if (!string.IsNullOrWhiteSpace(imageUrl))
+        {
+            failedImageUrls.Add(imageUrl);
+        }
+    }
+
+    private static string GetProjectInitial(string? title) =>
+        string.IsNullOrWhiteSpace(title)
+            ? "P"
+            : char.ToUpperInvariant(title.Trim()[0]).ToString();
+}

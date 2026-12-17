@@ -1,0 +1,23 @@
+@page "/projects"
+@using SkillSnap.Client.Components
+@inject SkillSnap.Client.Services.UserSessionService UserSession
+@inject NavigationManager Navigation
+
+<PageTitle>Projects | SkillSnap</PageTitle>
+
+@if (UserSession.IsLoggedIn)
+{
+    <div class="portfolio-page">
+        <h1>Projects</h1>
+        <div class="ss-card">
+            <ProjectList />
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!UserSession.IsLoggedIn) Navigation.NavigateTo("/login", replace: true);
+    }
+}

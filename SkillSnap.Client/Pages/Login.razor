@@ -1,0 +1,108 @@
+﻿@page "/login"
+
+@using SkillSnap.Client.Models
+@using SkillSnap.Client.Services
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Login | SkillSnap</PageTitle>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="auth-brand-icon">S</div>
+            <div class="auth-brand-meta">
+                <strong>SkillSnap</strong>
+                <span>Portfolio Workspace</span>
+            </div>
+        </div>
+
+        <h1>Welcome Back</h1>
+        <p>Log in to access your SkillSnap portfolio.</p>
+
+        <EditForm Model="@loginRequest" OnValidSubmit="HandleLogin">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="validation-summary-errors" />
+
+            <div class="form-group">
+                <label for="login-email">Email Address</label>
+                <InputText id="login-email"
+                           class="form-control"
+                           @bind-Value="loginRequest.Email"
+                           type="email"
+                           autocomplete="email"
+                           placeholder="Enter your email" />
+                <ValidationMessage For="@(() => loginRequest.Email)" />
+            </div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="login-password">Password</label>
+                    <button type="button"
+                            class="btn-ghost password-toggle"
+                            @onclick="TogglePasswordVisibility">
+                        @(showPassword ? "Hide" : "Show")
+                    </button>
+                </div>
+                <InputText id="login-password"
+                           class="form-control"
+                           @bind-Value="loginRequest.Password"
+                           type="@(showPassword ? "text" : "password")"
+                           autocomplete="current-password"
+                           placeholder="Enter your password" />
+                <ValidationMessage For="@(() => loginRequest.Password)" />
+            </div>
+
+            <button type="submit" disabled="@isLoading">
+                @(isLoading ? "Logging in..." : "Login")
+            </button>
+        </EditForm>
+
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <div class="@messageClass">@message</div>
+        }
+
+        <p>
+            Don't have an account?
+            <a href="/register">Create an account</a>
+        </p>
+    </div>
+</div>
+
+@code {
+    private LoginRequest loginRequest = new();
+    private bool isLoading;
+    private bool showPassword;
+    private string message = string.Empty;
+    private string messageClass = string.Empty;
+
+    private void TogglePasswordVisibility() => showPassword = !showPassword;
+
+    private async Task HandleLogin()
+    {
+        isLoading = true;
+        message = string.Empty;
+
+        try
+        {
+            await AuthService.LoginAsync(loginRequest);
+
+            Navigation.NavigateTo("/");
+        }
+        catch (HttpRequestException)
+        {
+            message = "Invalid email or password. Please try again.";
+            messageClass = "error-message";
+        }
+        catch (Exception)
+        {
+            message = "Unable to log in. Please try again.";
+            messageClass = "error-message";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

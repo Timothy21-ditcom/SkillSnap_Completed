@@ -1,0 +1,120 @@
+@page "/register"
+
+@using SkillSnap.Client.Models
+@using SkillSnap.Client.Services
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Create Account | SkillSnap</PageTitle>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="auth-brand-icon">S</div>
+            <div class="auth-brand-meta">
+                <strong>SkillSnap</strong>
+                <span>Portfolio Workspace</span>
+            </div>
+        </div>
+
+        <h1>Create your account</h1>
+        <p>Join SkillSnap and build your professional portfolio.</p>
+
+        <EditForm Model="@registerRequest" OnValidSubmit="HandleRegister">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="validation-summary-errors" />
+
+            <div class="form-group">
+                <label for="register-fullname">Full Name</label>
+                <InputText id="register-fullname"
+                           class="form-control"
+                           @bind-Value="registerRequest.FullName"
+                           autocomplete="name"
+                           placeholder="Enter your full name" />
+                <ValidationMessage For="@(() => registerRequest.FullName)" />
+            </div>
+
+            <div class="form-group">
+                <label for="register-email">Email Address</label>
+                <InputText id="register-email"
+                           class="form-control"
+                           @bind-Value="registerRequest.Email"
+                           type="email"
+                           autocomplete="email"
+                           placeholder="Enter your email" />
+                <ValidationMessage For="@(() => registerRequest.Email)" />
+            </div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="register-password">Password</label>
+                    <button type="button"
+                            class="btn-ghost password-toggle"
+                            @onclick="TogglePasswordVisibility">
+                        @(showPassword ? "Hide" : "Show")
+                    </button>
+                </div>
+                <InputText id="register-password"
+                           class="form-control"
+                           @bind-Value="registerRequest.Password"
+                           type="@(showPassword ? "text" : "password")"
+                           autocomplete="new-password"
+                           placeholder="Create a password" />
+                <ValidationMessage For="@(() => registerRequest.Password)" />
+            </div>
+
+            <button type="submit" disabled="@isLoading">
+                @(isLoading ? "Creating account..." : "Create Account")
+            </button>
+        </EditForm>
+
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <div class="@messageClass">@message</div>
+        }
+
+        <p>
+            Already have an account?
+            <a href="/login">Log in</a>
+        </p>
+    </div>
+</div>
+
+@code {
+    private RegisterRequest registerRequest = new();
+    private bool isLoading;
+    private bool showPassword;
+    private string message = string.Empty;
+    private string messageClass = string.Empty;
+
+    private void TogglePasswordVisibility() => showPassword = !showPassword;
+
+    private async Task HandleRegister()
+    {
+        isLoading = true;
+        message = string.Empty;
+
+        try
+        {
+            await AuthService.RegisterAsync(registerRequest);
+
+            registerRequest = new();
+            message = "Account created successfully. You can now log in.";
+            messageClass = "success-message";
+        }
+        catch (HttpRequestException ex)
+        {
+            message = ex.Message;
+            messageClass = "error-message";
+        }
+        catch (Exception)
+        {
+            message = "An unexpected error occurred. Please try again.";
+            messageClass = "error-message";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

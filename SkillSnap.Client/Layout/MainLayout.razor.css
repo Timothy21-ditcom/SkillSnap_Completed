@@ -1,0 +1,255 @@
+/* =========================================
+   MAINLAYOUT.RAZOR.CSS — SCOPED SHELL
+   Aligned with AccNex & LogiTrack Purple SaaS
+========================================= */
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: var(--color-background, #F8FAFC);
+}
+
+/* =========================================
+   SIDEBAR (SLATE-TO-VIOLET GRADIENT)
+========================================= */
+
+.app-sidebar {
+    width: 264px;
+    min-width: 264px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--gradient-sidebar, linear-gradient(180deg, #172033 0%, #202C43 55%, #2E1065 100%));
+    color: #FFFFFF;
+    border-right: 1px solid rgba(167, 139, 250, 0.16);
+    z-index: 1030;
+    transition: transform 0.25s ease;
+}
+
+/* ::deep pierces Blazor CSS isolation into child NavMenu.razor */
+.app-sidebar ::deep .nav-link,
+.app-sidebar ::deep a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 3px 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-md, 12px);
+    color: #CBD5E1;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.app-sidebar ::deep .nav-link:hover,
+.app-sidebar ::deep a:hover {
+    background: rgba(243, 232, 255, 0.1);
+    color: #FFFFFF;
+}
+
+.app-sidebar ::deep .nav-link.active,
+.app-sidebar ::deep a.active {
+    background: var(--color-light, #F3E8FF);
+    color: var(--color-primary, #7C3AED);
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
+}
+
+/* =========================================
+   MAIN VIEWPORT & STICKY TOPBAR
+========================================= */
+
+.app-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-topbar {
+    height: 68px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--color-surface, #FFFFFF);
+    border-bottom: 1px solid var(--color-border, #E2E8F0);
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.topbar-toggle {
+    display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    background: var(--color-light, #F3E8FF);
+    color: var(--color-primary, #7C3AED);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.topbar-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--color-secondary, #64748B);
+}
+
+.topbar-breadcrumb strong {
+    color: var(--color-text, #1E293B);
+    font-weight: 700;
+}
+
+.breadcrumb-divider {
+    color: var(--color-accent, #A78BFA);
+    font-weight: 700;
+}
+
+.ss-status-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    background: var(--color-light, #F3E8FF);
+    color: var(--color-primary, #7C3AED);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.topbar-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 14px 5px 6px;
+    border: 1px solid var(--color-border, #E2E8F0);
+    border-radius: 999px;
+    background: var(--color-background, #F8FAFC);
+}
+
+.profile-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gradient-primary, linear-gradient(135deg, #7C3AED 0%, #6D28D9 62%, #A78BFA 100%));
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 15px;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28);
+}
+
+.profile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.2;
+}
+
+.profile-details strong {
+    color: var(--color-text, #1E293B);
+    font-size: 13px;
+}
+
+.profile-details span {
+    color: var(--color-secondary, #64748B);
+    font-size: 11px;
+}
+
+/* =========================================
+   CONTENT CONTAINER & PURPLE FOOTER
+========================================= */
+
+.app-content {
+    flex: 1;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 28px;
+}
+
+.app-footer {
+    margin-top: auto;
+    padding: 14px 28px;
+    background: var(--gradient-primary, linear-gradient(135deg, #7C3AED 0%, #6D28D9 62%, #A78BFA 100%));
+    color: #FFFFFF;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* =========================================
+   RESPONSIVE DRAWER & MOBILE BREAKPOINTS
+========================================= */
+
+.sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .topbar-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .app-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+    }
+
+    .app-shell.sidebar-open .app-sidebar {
+        transform: translateX(0);
+    }
+
+    .app-shell.sidebar-open .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1025;
+    }
+
+    .app-topbar {
+        padding: 0 18px;
+    }
+
+    .app-content {
+        padding: 20px 18px;
+    }
+}
+
+@media (max-width: 640px) {
+    .app-topbar {
+        height: 64px;
+    }
+
+    .ss-status-pill,
+    .profile-details {
+        display: none;
+    }
+}

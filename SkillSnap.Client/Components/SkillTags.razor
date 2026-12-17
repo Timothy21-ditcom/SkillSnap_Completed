@@ -1,0 +1,341 @@
+@using SkillSnap.Client.Models
+@using SkillSnap.Client.Services
+
+@inject SkillService SkillService
+@inject IJSRuntime JSRuntime
+@inject UserSessionService UserSession
+
+<div class="skill-tags">
+    <div class="panel-header">
+        <div>
+            <h2>My Skills</h2>
+            <p class="panel-subtitle">Verified technical stack and proficiency tiers</p>
+        </div>
+        <span class="ss-badge ss-badge-purple">
+            @skills.Count @(skills.Count == 1 ? "Skill" : "Skills")
+        </span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="success-message">@successMessage</div>
+    }
+
+    @if (isLoading)
+    {
+        <div class="panel-loading">
+            <div class="panel-spinner"></div>
+            <span>Loading skills...</span>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-message">@errorMessage</div>
+    }
+    else if (skills.Count == 0)
+    {
+        <div class="empty-state">
+            <p>No skills found yet. Add your core languages and frameworks below.</p>
+        </div>
+    }
+    else
+    {
+        <div class="tags">
+            @foreach (var skill in skills)
+            {
+                @if (editingSkillId == skill.Id)
+                {
+                    <div class="skill-edit-card">
+                        <h4>Edit Skill</h4>
+
+                        <div class="form-group">
+                            <label for="edit-skill-name">Skill Name</label>
+                            <input id="edit-skill-name"
+                                   class="form-control"
+                                   @bind="editingSkill.Name"
+                                   required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-skill-level">Skill Level</label>
+                            <select id="edit-skill-level"
+                                    class="form-select"
+                                    @bind="editingSkill.Level"
+                                    required>
+                                <option value="">Select proficiency level...</option>
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                                <option value="Expert">Expert</option>
+                            </select>
+                        </div>
+
+                        <div class="skill-edit-actions">
+                            <button type="button"
+                                    class="skill-save-button"
+                                    disabled="@isSubmitting"
+                                    @onclick="UpdateSkill">
+                                @(isSubmitting ? "Saving..." : "Save Changes")
+                            </button>
+
+                            <button type="button"
+                                    class="skill-cancel-button"
+                                    disabled="@isSubmitting"
+                                    @onclick="CancelEditing">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="skill-tag">
+                        <span class="skill-name">@skill.Name</span>
+
+                        <span class="skill-level @GetLevelBadgeClass(skill.Level)">
+                            @skill.Level
+                        </span>
+
+                        <div class="skill-actions">
+                            <button type="button"
+                                    class="skill-edit-button"
+                                    title="Edit skill"
+                                    disabled="@isSubmitting"
+                                    @onclick="() => StartEditing(skill)">
+                                Edit
+                            </button>
+
+                            <button type="button"
+                                    class="skill-delete-button"
+                                    title="Delete skill"
+                                    disabled="@isSubmitting"
+                                    @onclick="() => DeleteSkill(skill)">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    }
+
+    <div class="panel-form-box">
+        <h3>Add a Skill</h3>
+        <p class="form-hint">Log a new language, framework, or tool.</p>
+
+        <form @onsubmit="AddSkill" @onsubmit:preventDefault>
+            <div class="form-group">
+                <label for="skill-name">Skill Name</label>
+                <input id="skill-name"
+                       class="form-control"
+                       placeholder="e.g. Blazor WebAssembly, C#, PostgreSQL"
+                       @bind="newSkill.Name"
+                       required />
+            </div>
+
+            <div class="form-group">
+                <label for="skill-level">Skill Level</label>
+                <select id="skill-level"
+                        class="form-select"
+                        @bind="newSkill.Level"
+                        required>
+                    <option value="">Select proficiency level...</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                    <option value="Expert">Expert</option>
+                </select>
+            </div>
+
+            <button type="submit" disabled="@isSubmitting">
+                @(isSubmitting ? "Processing..." : "+ Add Skill")
+            </button>
+        </form>
+    </div>
+</div>
+
+@code {
+    private List<Skill> skills = new();
+
+    private Skill newSkill = new();
+
+
+    private Skill editingSkill = new();
+
+    private int? editingSkillId;
+
+    private bool isLoading = true;
+    private bool isSubmitting;
+
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSkills();
+    }
+
+    private async Task LoadSkills()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = string.Empty;
+
+            var allSkills = await SkillService.GetSkillsAsync();
+
+            skills = UserSession.Role == "Admin"
+                ? allSkills
+                : allSkills
+                    .Where(skill =>
+                        skill.PortfolioUserId == UserSession.PortfolioUserId)
+                    .ToList();
+                    }
+                catch (Exception)
+                {
+                    errorMessage = "Unable to load skills. Please check the API connection.";
+                }
+                finally
+                {
+                    isLoading = false;
+                }
+            }
+
+    private async Task AddSkill()
+    {
+        try
+        {
+            isSubmitting = true;
+            errorMessage = string.Empty;
+            successMessage = string.Empty;
+
+            await SkillService.AddSkillAsync(newSkill);
+
+            newSkill = new Skill();
+        
+
+            await LoadSkills();
+
+            if (string.IsNullOrEmpty(errorMessage))
+            {
+                successMessage = "Skill added successfully.";
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to add skill. Please try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void StartEditing(Skill skill)
+    {
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+
+        editingSkillId = skill.Id;
+
+        editingSkill = new Skill
+        {
+            Id = skill.Id,
+            Name = skill.Name,
+            Level = skill.Level,
+            PortfolioUserId = skill.PortfolioUserId
+        };
+    }
+
+    private void CancelEditing()
+    {
+        editingSkillId = null;
+        editingSkill = new Skill();
+    }
+
+    private async Task UpdateSkill()
+    {
+        if (editingSkillId is null)
+        {
+            return;
+        }
+
+        try
+        {
+            isSubmitting = true;
+            errorMessage = string.Empty;
+            successMessage = string.Empty;
+
+            await SkillService.UpdateSkillAsync(
+                editingSkillId.Value,
+                editingSkill);
+
+            editingSkillId = null;
+            editingSkill = new Skill();
+
+            await LoadSkills();
+
+            if (string.IsNullOrEmpty(errorMessage))
+            {
+                successMessage = "Skill updated successfully.";
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to update skill. Please try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private async Task DeleteSkill(Skill skill)
+    {
+        var confirmed = await JSRuntime.InvokeAsync<bool>(
+            "confirm",
+            $"Are you sure you want to delete '{skill.Name}'?");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            isSubmitting = true;
+            errorMessage = string.Empty;
+            successMessage = string.Empty;
+
+            await SkillService.DeleteSkillAsync(skill.Id);
+
+            if (editingSkillId == skill.Id)
+            {
+                CancelEditing();
+            }
+
+            await LoadSkills();
+
+            if (string.IsNullOrEmpty(errorMessage))
+            {
+                successMessage = "Skill deleted successfully.";
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to delete skill. Please try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private static string GetLevelBadgeClass(string? level) =>
+        level?.Trim().ToLowerInvariant() switch
+        {
+            "expert" or "advanced" => "level-advanced",
+            "intermediate" => "level-intermediate",
+            _ => "level-beginner"
+        };
+}

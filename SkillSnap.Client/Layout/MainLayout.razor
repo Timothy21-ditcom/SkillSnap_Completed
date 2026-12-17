@@ -1,0 +1,77 @@
+﻿@inherits LayoutComponentBase
+@using SkillSnap.Client.Services
+@inject UserSessionService UserSession
+
+<div class="app-shell @(_sidebarOpen ? "sidebar-open" : "")">
+
+    @if (UserSession.IsLoggedIn)
+    {
+        <div class="sidebar-backdrop" @onclick="CloseSidebar"></div>
+
+        <aside class="app-sidebar">
+            <NavMenu />
+        </aside>
+    }
+
+    <main class="app-main">
+
+        @if (UserSession.IsLoggedIn)
+        {
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button"
+                            class="topbar-toggle"
+                            title="Toggle Navigation"
+                            @onclick="ToggleSidebar">
+                        ☰
+                    </button>
+
+                    <div class="topbar-breadcrumb">
+                        <span>Workspace</span>
+                        <span class="breadcrumb-divider">/</span>
+                        <strong>SkillSnap</strong>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <span class="ss-status-pill">Portfolio Active</span>
+
+                    <div class="topbar-profile">
+                        <div class="profile-avatar">@GetAvatarInitial()</div>
+                        <div class="profile-details">
+                            <strong>@UserSession.Email</strong>
+                            <span>Portfolio Workspace</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+        }
+
+        <section class="app-content">
+            @Body
+        </section>
+
+        @if (UserSession.IsLoggedIn)
+        {
+            <footer class="app-footer">
+                <span><strong>SkillSnap</strong> &mdash; Skills &amp; Portfolio Management System</span>
+                <span>Unified Purple SaaS Design System</span>
+            </footer>
+        }
+
+    </main>
+
+</div>
+
+@code {
+    private bool _sidebarOpen;
+
+    private void ToggleSidebar() => _sidebarOpen = !_sidebarOpen;
+
+    private void CloseSidebar() => _sidebarOpen = false;
+
+    private string GetAvatarInitial() =>
+        string.IsNullOrWhiteSpace(UserSession.Email)
+            ? "S"
+            : char.ToUpperInvariant(UserSession.Email.Trim()[0]).ToString();
+}

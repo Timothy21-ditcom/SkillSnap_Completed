@@ -1,0 +1,14 @@
+@inject SkillSnap.Client.Services.UserSessionService UserSession
+
+<div class="session-info">
+    @if (UserSession.IsLoggedIn)
+    {
+        <p><strong>Logged-in user:</strong> @UserSession.Email</p>
+        <p><strong>User ID:</strong> @UserSession.UserId</p>
+        <p><strong>Role:</strong> @(UserSession.Role ?? "No role assigned")</p>
+    }
+    else
+    {
+        <p>No active user session.</p>
+    }
+</div>

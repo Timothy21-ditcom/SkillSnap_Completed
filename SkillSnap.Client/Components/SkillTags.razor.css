@@ -1,0 +1,293 @@
+/* =========================================
+   SKILLTAGS.RAZOR.CSS — SCOPED SKILL TRACKER
+   Aligned with AccNex & LogiTrack Purple SaaS
+========================================= */
+
+.skill-tags {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* =========================================
+   HEADER & COUNT BADGE
+========================================= */
+
+.panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border, #E2E8F0);
+}
+
+.panel-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--color-text, #1E293B);
+    letter-spacing: -0.015em;
+}
+
+.panel-subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--color-secondary, #64748B);
+}
+
+/* =========================================
+   SKILL PILL CLOUD
+========================================= */
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.skill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px 7px 14px;
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    border-radius: 999px;
+    background: var(--color-light, #F3E8FF);
+    transition: all 0.2s ease;
+}
+
+.skill-tag:hover {
+    border-color: var(--color-primary, #7C3AED);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.14);
+    transform: translateY(-1px);
+}
+
+.skill-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--color-text, #1E293B);
+}
+
+.skill-level {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.level-advanced {
+    background: var(--color-primary, #7C3AED);
+    color: #FFFFFF;
+}
+
+.level-intermediate {
+    background: var(--color-info-bg, #DBEAFE);
+    color: var(--color-info, #3B82F6);
+}
+
+.level-beginner {
+    background: var(--color-surface, #FFFFFF);
+    color: var(--color-secondary, #64748B);
+    border: 1px solid var(--color-border, #E2E8F0);
+}
+
+/* =========================================
+   LOADING & EMPTY STATES
+========================================= */
+
+.panel-loading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--color-border, #E2E8F0);
+    border-radius: 12px;
+    background: var(--color-background, #F8FAFC);
+    color: var(--color-secondary, #64748B);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.panel-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid var(--color-light, #F3E8FF);
+    border-top-color: var(--color-primary, #7C3AED);
+    border-radius: 50%;
+    animation: ss-skill-spin 0.8s linear infinite;
+}
+
+@keyframes ss-skill-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.empty-state {
+    padding: 18px;
+    border: 1px dashed var(--color-border, #E2E8F0);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--color-secondary, #64748B);
+}
+
+/* =========================================
+   ADD SKILL FORM BOX
+========================================= */
+
+.panel-form-box {
+    padding: 18px;
+    border: 1px solid rgba(124, 58, 237, 0.16);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(243, 232, 255, 0.35) 0%, #F8FAFC 100%);
+}
+
+.panel-form-box h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text, #1E293B);
+}
+
+.form-hint {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--color-secondary, #64748B);
+}
+
+.panel-form-box .error-message {
+    margin-top: 0;
+}
+
+
+/* =========================================
+   SKILL MANAGEMENT ACTIONS
+========================================= */
+
+.skill-tag {
+    flex-wrap: wrap;
+}
+
+.skill-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 3px;
+}
+
+.skill-actions button,
+.skill-edit-actions button {
+    border: none;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.skill-edit-button {
+    background: #FFFFFF;
+    color: #7C3AED;
+    border: 1px solid rgba(124, 58, 237, 0.2) !important;
+}
+
+.skill-edit-button:hover {
+    background: #7C3AED;
+    color: #FFFFFF;
+}
+
+.skill-delete-button {
+    background: #FEF2F2;
+    color: #DC2626;
+}
+
+.skill-delete-button:hover {
+    background: #DC2626;
+    color: #FFFFFF;
+}
+
+.skill-actions button:disabled,
+.skill-edit-actions button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.skill-edit-card {
+    width: 100%;
+    min-width: 240px;
+    padding: 16px;
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(30, 41, 59, 0.05);
+}
+
+.skill-edit-card h4 {
+    margin: 0 0 12px;
+    color: #1E293B;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.skill-edit-card .form-group {
+    margin-bottom: 12px;
+}
+
+.skill-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.skill-save-button {
+    background: #7C3AED;
+    color: #FFFFFF;
+}
+
+.skill-save-button:hover {
+    background: #6D28D9;
+}
+
+.skill-cancel-button {
+    background: #F1F5F9;
+    color: #475569;
+}
+
+.skill-cancel-button:hover {
+    background: #E2E8F0;
+}
+
+.success-message {
+    padding: 11px 14px;
+    border: 1px solid #BBF7D0;
+    border-radius: 10px;
+    background: #F0FDF4;
+    color: #15803D;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 480px) {
+    .skill-tag {
+        width: 100%;
+        justify-content: space-between;
+        border-radius: 12px;
+    }
+
+    .skill-actions {
+        margin-left: auto;
+    }
+
+    .skill-edit-card {
+        min-width: 100%;
+    }
+}
